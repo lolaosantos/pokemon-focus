@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b35">
 <title>Pokémon Focus — sua jornada de estudos</title>
-<link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E⚡%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E⚡%3C/text%3E%3C/svg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800;900&display=swap');
 :root{--forest:#173b35;--forest2:#214d43;--navy:#2e426f;--navy2:#24365e;--cream:#e4efbd;--cream2:#d6e7a9;--ink:#1e2d36;--yellow:#ffb52e;--white:#fffdf3;--muted:#81958b;--line:#314a46;--red:#dc6b62}
@@ -34,7 +34,8 @@ function save(){localStorage.setItem(key,JSON.stringify(data))}
 function sprite(id){return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
 function updateFavicon(){const link=document.getElementById('dynamicFavicon');if(data.starter)link.href=sprite(data.starter);}
 function enableNotifications(){if(!('Notification' in window)){toast('Este navegador não oferece suporte a notificações.');return;}Notification.requestPermission().then(permission=>{if(permission==='granted'){toast('Notificações ativadas! Seu Pokémon vai avisar quando o tempo acabar.');document.getElementById('notifyBtn').textContent='Notificações ativadas';}else{toast('Permissão não concedida. Você pode ativá-la nas configurações do navegador.');}});}
-function sendNotification(title,body){if('Notification' in window && Notification.permission==='granted'){try{new Notification(title,{body,icon:data.starter?sprite(data.starter):undefined,tag:'pokemon-focus-timer'});}catch(e){console.warn('Não foi possível exibir a notificação:',e);}}}
+let swRegistration=null;if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swRegistration=r}).catch(e=>console.warn('Service worker não registrado:',e));}
+function sendNotification(title,body){if(!('Notification' in window)||Notification.permission!=='granted')return;const options={body,icon:data.starter?sprite(data.starter):'icon-192.png',badge:'icon-192.png',tag:'pokemon-focus-timer',renotify:true,vibrate:[200,100,200]};const show=reg=>reg.showNotification(title,options);if(swRegistration){show(swRegistration).catch(()=>{try{new Notification(title,options)}catch(e){}})}else if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(show).catch(()=>{try{new Notification(title,options)}catch(e){}})}else{try{new Notification(title,options)}catch(e){console.warn('Não foi possível exibir a notificação:',e);}}}
 function art(id){return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),3600)}
 function showView(v){document.querySelectorAll('main .view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='dex')renderDex();if(v==='stats')renderStats()}
